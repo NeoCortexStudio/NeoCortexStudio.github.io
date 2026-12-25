@@ -8,7 +8,8 @@
     id = x; document.documentElement.setAttribute('data-idioma', x); document.documentElement.lang = x;
     var t = document.querySelector('title[data-es]'); if (t) document.title = t.getAttribute('data-' + x);
     var bs = document.querySelectorAll('.idioma button');
-    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-l') === x);
+    for (var i = 0; i < bs.length; i++) { bs[i].classList.toggle('on', bs[i].getAttribute('data-l') === x); bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-l') === x); }
+    document.dispatchEvent(new Event('idioma'));
   }
   pon(id);
   document.addEventListener('DOMContentLoaded', function () {
