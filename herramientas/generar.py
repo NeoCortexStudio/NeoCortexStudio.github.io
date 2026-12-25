@@ -13,7 +13,7 @@ CORREO = 'soporte.neocortexstudio@gmail.com'
 
 PAGINAS = [
     # (archivo, contenido, nav activo, título es, título en, descripción es)
-    ('index.html', 'inicio.html', 'inicio', 'NeoCortex Studio', 'NeoCortex Studio', 'Creadores de Simon Sí: el mod para Minecraft, el juego para Android y iPhone, y la serie.'),
+    ('index.html', 'inicio.html', 'inicio', 'Neo Cortex Studio', 'Neo Cortex Studio', 'Creadores de Simon Sí: el mod para Minecraft, el juego para Android y iPhone, y la serie.'),
     ('simonsi/index.html', 'simonsi.html', 'simonsi', 'Simon Sí - Tu Mascota Virtual', 'Simon Sí - Your Virtual Pet', 'Cuida a Simon, un alien que solo dice "Sí": dale de comer, vístelo, decora su casa y juega minijuegos.'),
     ('mod/index.html', 'mod.html', 'mod', 'El mod de Simon Sí, para Minecraft', 'The Simon Sí mod, for Minecraft', 'Un mod gratis que te da un mejor amigo. Para Java y Bedrock. No es un producto oficial de Minecraft.'),
     ('serie/index.html', 'serie.html', 'serie', 'Simon Si - La Serie', 'Simon Si - The Series', 'Los capítulos de Simon Si - La Serie. Uno nuevo cada sábado a las 5 pm, hora del centro de México.'),
@@ -38,9 +38,11 @@ def boton(cl, url, es, en, fuera=True):
 def botones_tiendas():
     return boton('verde', GP, 'Google Play', 'Google Play') + (boton('azul', AS, 'App Store', 'App Store') if APP_STORE_LISTA else '')
 
-CAPS = {'es': ['La casa de Simón', 'Simon Ball, multijugador', 'Cuídalo', 'Vístelo', 'Decora tu casa', '19 minijuegos', 'Boliche multijugador', 'Adopta mascotas'],
-        'en': ["Simon's house", 'Simon Ball, multiplayer', 'Take care of him', 'Dress him up', 'Decorate your home', '19 minigames', 'Multiplayer bowling', 'Adopt pets']}
-def capturas(r): return ''.join(f'<img lang="{l}" src="{r}assets/img/juego{i}_{l}.jpg" width="540" height="960" loading="lazy" alt="{t}">' for l, T in CAPS.items() for i, t in enumerate(T, 1))
+def video(r, n, w, h, alt='', cl='', l='', cel=''):   # se carga y se reproduce solo cuando se ve (assets/pix.js); mientras, la primera imagen
+    return f'<video class="{cl}"' + (f' lang="{l}"' if l else '') + f' width="{w}" height="{h}" poster="{r}assets/anim/{n}.jpg" data-v="{r}assets/anim/{n}.mp4"' + (f' data-cel="{r}assets/anim/{cel}"' if cel else '') + ' muted loop playsinline preload="none"' + (f' aria-label="{alt}"' if alt else ' aria-hidden="true"') + '></video>'
+
+CLIPS = [('casa', 'La casa de Simón', "Simon's house"), ('bolos', 'Boliche Chu-Si', 'Chu-Si bowling'), ('ropa', 'Más de 500 prendas', 'Over 500 clothing items'), ('ski', 'Simon Ski', 'Simon Ski'), ('mascotas', 'El refugio de mascotas', 'The pet shelter'), ('basurero', 'Escapa del basurero', 'Junkyard escape')]
+def capturas(r): return ''.join(video(r, f'{n}_{l}', 480, 854, t, '', l) for l, k in (('es', 1), ('en', 2)) for n, t in ((c[0], c[k]) for c in CLIPS))
 
 # Tráiler del juego (canal Neo Cortex Studio): uno por idioma. El video de YouTube solo se carga al tocarlo; sin JavaScript abre YouTube.
 TRAILER = {'es': ('dVjgP1PQEBU', 'Ver el tráiler de Simon Sí'), 'en': ('5opZWiS7iVU', 'Watch the Simon Sí trailer')}
@@ -66,7 +68,7 @@ def pagina(archivo, cont, activo, tes, ten, desc):
     prof = archivo.count('/')
     r = '/' if archivo == '404.html' else '../' * prof   # ruta a la raíz (la 404 se muestra en cualquier dirección: va con ruta absoluta)
     cuerpo = open(os.path.join(RAIZ, 'herramientas', 'contenido', cont), encoding='utf-8').read()
-    cuerpo = cuerpo.replace('{{R}}', r).replace('{{CINE}}', cine(r, 0)).replace('{{CINE1}}', cine(r, 1)).replace('{{CAPTURAS}}', capturas(r)).replace('{{TRAILER}}', trailer(r)).replace('{{TIENDAS}}', botones_tiendas()).replace('{{CORREO}}', CORREO)
+    cuerpo = cuerpo.replace('{{R}}', r).replace('{{CINE}}', cine(r, 0)).replace('{{CINE1}}', cine(r, 1)).replace('{{CAPTURAS}}', capturas(r)).replace('{{TRAILER}}', trailer(r)).replace('{{MOD}}', video(r, 'mod', 1600, 634, cl='fondo', cel='mod_cel')).replace('{{MOD_DIA}}', video(r, 'mod_dia', 920, 480, 'Simon el día que cayó del cielo, dentro del mod', 'foto')).replace('{{FUT}}', ''.join(video(r, f'fut_{l}', 1100, 550, 'Simon Ball', l=l) for l in ('es', 'en'))).replace('{{TORRES}}', ''.join(video(r, f'torres_{l}', 1040, 520, 'Keke Defense', l=l) for l in ('es', 'en'))).replace('{{TIENDAS}}', botones_tiendas()).replace('{{CORREO}}', CORREO)
     legal = cont in ('soporte.html', 'privacidad.html')   # sus textos no se tocan: solo cambia el marco
     cuerpo = f'<div class="hoja"><main id="m" class="ancho">\n{cuerpo}\n</main></div>' if legal else f'<main id="m">\n{atajos(cuerpo)}\n</main>'
     nav = [('inicio', '', 'casa', 'Inicio', 'Home'), ('simonsi', 'simonsi/', 'simon', 'Juego', 'Game'), ('mod', 'mod/', 'pico', 'Mod', 'Mod'), ('serie', 'serie/', 'tele', 'Serie', 'Series')]
@@ -85,21 +87,21 @@ def pagina(archivo, cont, activo, tes, ten, desc):
 <meta property="og:image" content="https://neocortexstudio.github.io/assets/img/portada_es.png">
 <link rel="icon" href="{r}assets/img/favicon_estudio.png">
 <link rel="apple-touch-icon" href="{r}assets/img/logo_neocortex_180.png">
-<link rel="stylesheet" href="{r}assets/estilo.css?v=4">
-<script src="{r}assets/idioma.js?v=4"></script>
-<script src="{r}assets/datos.js?v=4" defer></script>
-<script src="{r}assets/pix.js?v=4" defer></script>
+<link rel="stylesheet" href="{r}assets/estilo.css?v=5">
+<script src="{r}assets/idioma.js?v=5"></script>
+<script src="{r}assets/datos.js?v=5" defer></script>
+<script src="{r}assets/pix.js?v=5" defer></script>
 </head>
 <body>
 <a class="salta" href="#m"><span lang="es">Ir al contenido</span><span lang="en">Skip to content</span></a>
 <header class="barra">
-  <a class="marca" href="{r or './'}"><img src="{r}assets/img/logo_neocortex_180.png" alt="">NeoCortex Studio</a>
+  <a class="marca" href="{r or './'}"><img src="{r}assets/img/logo_neocortex_180.png" alt=""><span class="marca-tx"><span class="px-t" data-una data-k="3" data-m="2" data-c="oro">Neo Cortex</span><span class="px-t" data-una data-k="2" data-m="1" data-c="blanco">Studio</span></span></a>
   <nav class="nav">{navh}</nav>
   <div class="idioma"><button data-l="es" aria-label="Español">ES</button><button data-l="en" aria-label="English">EN</button></div>
 </header>
 {cuerpo}
 <footer><div class="ancho">
-  <span>© 2026 NeoCortex Studio</span>
+  <span>© 2026 Neo Cortex Studio</span>
   <span><a href="{r}privacidad/"><span lang="es">Privacidad</span><span lang="en">Privacy</span></a> · <a href="{r}soporte/"><span lang="es">Soporte</span><span lang="en">Support</span></a> · <a href="mailto:{CORREO}">{CORREO}</a></span>
 </div></footer>
 </body>

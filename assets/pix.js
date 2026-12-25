@@ -132,6 +132,15 @@
     document.querySelector('.mod-estado').textContent = ya.java && ya.bedrock ? (e ? 'Download it free, for Java and Bedrock.' : 'Descárgalo gratis, para Java y Bedrock.') : !ya.java && !ya.bedrock ? (e ? 'Coming soon, free, for Java and Bedrock.' : 'Muy pronto, gratis, para Java y Bedrock.') : (e ? 'Download it free for ' + N[uno] + '. ' + N[otro] + ' is coming soon.' : 'Descárgalo gratis para ' + N[uno] + '. ' + N[otro] + ', muy pronto.');
   }
 
+  /* ---- videos cortos: se bajan y corren solo cuando se ven; con «menos movimiento» o ahorro de datos se queda la imagen ---- */
+  function videos() {
+    var L = todos('video[data-v]'), cel = innerWidth <= 820, ahorra = navigator.connection && navigator.connection.saveData;
+    L.forEach(function (v) { if (cel && v.dataset.cel) { v.poster = v.dataset.cel + '.jpg'; v.dataset.v = v.dataset.cel + '.mp4'; } v.muted = true; });
+    if (quieto || ahorra || !window.IntersectionObserver) return;
+    var o = new IntersectionObserver(function (E) { E.forEach(function (x) { var v = x.target; if (x.isIntersecting) { if (!v.src) v.src = v.dataset.v; var p = v.play(); if (p) p.catch(function () {}); } else if (v.src) v.pause(); }); }, { rootMargin: '120px' });
+    L.forEach(function (v) { o.observe(v); });
+  }
+
   /* ---- tráiler: se ve aquí mismo al tocarlo ---- */
   function trailer() {
     todos('[data-yt]').forEach(function (a) {
@@ -156,7 +165,7 @@
 
   function todo() { cine(); mod(); modInicio(); todos('.px-t').forEach(pinta); todos('.foquitos').forEach(foquitos); }
   document.addEventListener('DOMContentLoaded', function () {
-    pestanas(); trailer(); lista(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000);
+    pestanas(); videos(); trailer(); lista(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000);
     if (!quieto && document.querySelector('.foquitos')) setInterval(function () { if (!document.hidden) todos('.foquitos').forEach(foquitos); }, 200);
     document.addEventListener('idioma', function () { lista(); todo(); }); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(todo, 120); });
   });

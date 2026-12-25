@@ -1,6 +1,6 @@
-# NeoCortex Studio
+# Neo Cortex Studio
 
-Página de desarrollador de NeoCortex Studio (Simon Sí), publicada con GitHub Pages.
+Página de desarrollador de Neo Cortex Studio (Simon Sí), publicada con GitHub Pages.
 
 - Las páginas se generan con `python herramientas/generar.py` a partir de `herramientas/contenido/`.
 - Privacidad: `/privacidad/` · Soporte: `/soporte/` · Simon Sí: `/simonsi/`
