@@ -13,7 +13,7 @@ CORREO = 'soporte.neocortexstudio@gmail.com'
 
 PAGINAS = [
     # (archivo, contenido, nav activo, título es, título en, descripción es)
-    ('index.html', 'inicio.html', 'inicio', 'NeoCortex Studio', 'NeoCortex Studio', 'Estudio independiente de videojuegos. Creadores de Simon Sí, tu mascota virtual.'),
+    ('index.html', 'inicio.html', 'inicio', 'NeoCortex Studio', 'NeoCortex Studio', 'Creadores de Simon Sí: el mod para Minecraft, el juego para Android y iPhone, y la serie.'),
     ('simonsi/index.html', 'simonsi.html', 'simonsi', 'Simon Sí - Tu Mascota Virtual', 'Simon Sí - Your Virtual Pet', 'Cuida a Simon, un alien que solo dice "Sí": dale de comer, vístelo, decora su casa y juega minijuegos.'),
     ('mod/index.html', 'mod.html', 'mod', 'El mod de Simon Sí, para Minecraft', 'The Simon Sí mod, for Minecraft', 'Un mod gratis que te da un mejor amigo. Para Java y Bedrock. No es un producto oficial de Minecraft.'),
     ('serie/index.html', 'serie.html', 'serie', 'Simon Si - La Serie', 'Simon Si - The Series', 'Los capítulos de Simon Si - La Serie. Uno nuevo cada sábado a las 5 pm, hora del centro de México.'),
@@ -42,6 +42,10 @@ CAPS = {'es': ['La casa de Simón', 'Simon Ball, multijugador', 'Cuídalo', 'Ví
         'en': ["Simon's house", 'Simon Ball, multiplayer', 'Take care of him', 'Dress him up', 'Decorate your home', '19 minigames', 'Multiplayer bowling', 'Adopt pets']}
 def capturas(r): return ''.join(f'<img lang="{l}" src="{r}assets/img/juego{i}_{l}.jpg" width="540" height="960" loading="lazy" alt="{t}">' for l, T in CAPS.items() for i, t in enumerate(T, 1))
 
+# Tráiler del juego (canal Neo Cortex Studio): uno por idioma. El video de YouTube solo se carga al tocarlo; sin JavaScript abre YouTube.
+TRAILER = {'es': ('dVjgP1PQEBU', 'Ver el tráiler de Simon Sí'), 'en': ('5opZWiS7iVU', 'Watch the Simon Sí trailer')}
+def trailer(r): return '<div class="trailer" id="trailer">' + ''.join(f'<div class="video" lang="{l}"><a href="https://www.youtube.com/watch?v={y}" data-yt="{y}" target="_blank" rel="noopener" aria-label="{t}"><img src="{r}assets/img/trailer_{l}.jpg" width="1280" height="720" loading="lazy" alt=""><span class="play"></span></a></div>' for l, (y, t) in TRAILER.items()) + '</div>'
+
 def cine(r, pag):
     h = 'h1' if pag else 'h2'; yt = 'https://www.youtube.com/@MrSimonSi'
     n = lambda c, es, en: f'<div><span class="px-t ci-{c}" data-una data-k="7" data-m="3" data-c="blanco">00</span>[[{es}|{en}]]</div>'
@@ -62,7 +66,7 @@ def pagina(archivo, cont, activo, tes, ten, desc):
     prof = archivo.count('/')
     r = '/' if archivo == '404.html' else '../' * prof   # ruta a la raíz (la 404 se muestra en cualquier dirección: va con ruta absoluta)
     cuerpo = open(os.path.join(RAIZ, 'herramientas', 'contenido', cont), encoding='utf-8').read()
-    cuerpo = cuerpo.replace('{{R}}', r).replace('{{CINE}}', cine(r, 0)).replace('{{CINE1}}', cine(r, 1)).replace('{{CAPTURAS}}', capturas(r)).replace('{{TIENDAS}}', botones_tiendas()).replace('{{CORREO}}', CORREO)
+    cuerpo = cuerpo.replace('{{R}}', r).replace('{{CINE}}', cine(r, 0)).replace('{{CINE1}}', cine(r, 1)).replace('{{CAPTURAS}}', capturas(r)).replace('{{TRAILER}}', trailer(r)).replace('{{TIENDAS}}', botones_tiendas()).replace('{{CORREO}}', CORREO)
     legal = cont in ('soporte.html', 'privacidad.html')   # sus textos no se tocan: solo cambia el marco
     cuerpo = f'<div class="hoja"><main id="m" class="ancho">\n{cuerpo}\n</main></div>' if legal else f'<main id="m">\n{atajos(cuerpo)}\n</main>'
     nav = [('inicio', '', 'casa', 'Inicio', 'Home'), ('simonsi', 'simonsi/', 'simon', 'Juego', 'Game'), ('mod', 'mod/', 'pico', 'Mod', 'Mod'), ('serie', 'serie/', 'tele', 'Serie', 'Series')]
@@ -81,10 +85,10 @@ def pagina(archivo, cont, activo, tes, ten, desc):
 <meta property="og:image" content="https://neocortexstudio.github.io/assets/img/portada_es.png">
 <link rel="icon" href="{r}assets/img/favicon_estudio.png">
 <link rel="apple-touch-icon" href="{r}assets/img/logo_neocortex_180.png">
-<link rel="stylesheet" href="{r}assets/estilo.css?v=3">
-<script src="{r}assets/idioma.js?v=3"></script>
-<script src="{r}assets/datos.js?v=3" defer></script>
-<script src="{r}assets/pix.js?v=3" defer></script>
+<link rel="stylesheet" href="{r}assets/estilo.css?v=4">
+<script src="{r}assets/idioma.js?v=4"></script>
+<script src="{r}assets/datos.js?v=4" defer></script>
+<script src="{r}assets/pix.js?v=4" defer></script>
 </head>
 <body>
 <a class="salta" href="#m"><span lang="es">Ir al contenido</span><span lang="en">Skip to content</span></a>

@@ -78,6 +78,26 @@ a.bt[href]:active { transform: translateY(3px); }
 .capturas { display: flex; gap: 18px; overflow-x: auto; padding: 8px max(20px, (100vw - 1120px) / 2) 20px; scroll-snap-type: x proximity; scrollbar-color: #6a5ad8 #1c2350; }
 .capturas img { flex: none; width: 236px; height: auto; aspect-ratio: 9/16; border-radius: 18px; box-shadow: 0 0 0 4px var(--noche), 0 0 0 7px #fff; margin: 10px 4px; scroll-snap-align: center; image-rendering: auto; }
 
+/* página del juego: descargar es lo primero que se ve */
+.juego .papel p { font-size: 19px; margin: 6px 0 14px; }
+@media (min-width: 1200px) and (max-width: 1440px) { .juego { --z: 3; } }
+@media (min-width: 1441px) and (max-width: 1920px) { .juego { --z: 4; } }
+@media (min-width: 1921px) and (max-width: 2399px) { .juego { --z: 5; } }
+.hacer { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 26px; }
+.hacer img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 4px var(--noche), 0 0 0 7px #6a5ad8; margin-bottom: 18px; image-rendering: auto; }
+.hacer p { margin: 6px 0 0; line-height: 1.35; }
+.historia { grid-template-columns: 5fr 6fr; }
+
+/* tráiler: la imagen es del video; el reproductor de YouTube entra al tocarla */
+.trailer { padding: 0 7px; scroll-margin-top: calc(var(--barra) + 20px); }
+.video { position: relative; aspect-ratio: 16/9; border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 0 0 4px var(--noche), 0 0 0 7px var(--oro); }
+.video a, .video img, .video iframe { display: block; width: 100%; height: 100%; border: 0; image-rendering: auto; }
+.video a:focus-visible { outline-offset: -8px; }
+.play { position: absolute; left: 50%; top: 50%; width: 96px; height: 76px; margin: -38px 0 0 -48px; border: 0 solid; border-image: url(pix/b_rojo.png) 12 fill / 12px; image-rendering: pixelated; }
+.play::after { content: ''; position: absolute; left: 36px; top: 18px; width: 28px; height: 36px; background: #fff; clip-path: polygon(0 0, 28.6% 0, 28.6% 11.1%, 57.1% 11.1%, 57.1% 22.2%, 85.7% 22.2%, 85.7% 33.3%, 100% 33.3%, 100% 66.7%, 85.7% 66.7%, 85.7% 77.8%, 57.1% 77.8%, 57.1% 88.9%, 28.6% 88.9%, 28.6% 100%, 0 100%); }
+.video a:hover .play { filter: brightness(1.15); }
+.video a:active .play { transform: translateY(3px); }
+
 /* CINE: la serie */
 .cine { background: var(--cine); padding-bottom: 56px; }
 .ci { position: relative; width: min(100%, 1280px); margin: 0 auto; }
@@ -110,10 +130,14 @@ a.cuadro:hover .cu-foto { box-shadow: 0 0 0 4px #fff; }
 /* EL MOD: una foto de verdad, tomada dentro del mod */
 .mundo { position: relative; background: #3a2a1c url(img/mod_foto.jpg) -15vw 40%/117vw auto no-repeat; min-height: clamp(440px, 48vw, 900px); display: flex; align-items: flex-end; padding: 40px 0; }
 .mundo .panel { max-width: min(410px, 36vw); margin-left: auto; }
+.mundo .panel .bt { flex: 1; min-width: 0; padding: 0 10px 6px; }
+.mod-estado { color: var(--oro); }
+.no-oficial { font-size: 13px; color: var(--suave); margin: 14px 0 0; }
+#descargar { scroll-margin-top: calc(var(--barra) + 16px); }
 .tierra { background: #2a1a34; padding: 56px 0; }
 .dosc { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
 .dosc > * { min-width: 0; }
-.dosc img.foto { display: block; width: 100%; border-radius: 16px; box-shadow: 0 0 0 4px #140f2e, 0 0 0 7px var(--oro); }
+.dosc img.foto { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 4px #140f2e, 0 0 0 7px var(--oro); }
 .pest { display: flex; gap: 12px; padding: 0 16px; }
 .pest button { flex: 1; max-width: 300px; min-height: 60px; border: 0; padding: 9px 12px 0; cursor: pointer; border-radius: 16px 16px 0 0; background: #4a4680; color: #fff; box-shadow: inset 0 4px 0 #6a66a8; }
 .pest button[aria-selected=true] { background: #ffd84a; box-shadow: inset 0 4px 0 #fff4b0; }
@@ -181,7 +205,20 @@ footer a { color: var(--suave); display: inline-block; padding: 6px 0; }
   .refugio .cab { padding-top: calc(238px * var(--z)); min-height: 0; }
   .refugio .papel { max-width: none; margin-top: 0; }
   .refugio .tit { position: absolute; left: 14px; right: 14px; top: calc(8px * var(--z)); }
+  .juego { height: calc(244px * var(--z)); padding-bottom: 0; }
+  .juego .cab { padding-top: 0; }
+  .juego .tit { position: static; }
+  .juego .papel { margin-top: 14px; padding: 16px 16px 14px; }
+  .juego .papel .botones { gap: 10px; }
+  .juego .papel h2 .px-t canvas { margin-left: auto; margin-right: auto; }
+  .juego .papel p { text-align: center; font-size: 18px; margin: 4px 0 10px; line-height: 1.3; }
+  .hacer { grid-template-columns: 1fr 1fr; gap: 24px 20px; margin-top: 22px; }
+  .hacer img { margin-bottom: 14px; }
+  .hacer p { font-size: 15px; }
+  .hacer li:last-child { grid-column: 1 / -1; }
   .capturas img { width: 210px; }
+  .play { transform: scale(.7); }
+  .video a:active .play { transform: scale(.7) translateY(3px); }
   .ci-p { left: 7.6%; top: 21%; width: 84.8%; height: 37.6%; gap: 5px; }
   .reloj { gap: 10px; }
   .boleto { flex-direction: column; text-align: center; align-items: stretch; }
@@ -199,7 +236,7 @@ footer a { color: var(--suave); display: inline-block; padding: 6px 0; }
   .estudio .logo { width: 120px; }
   .bt.grande { width: 100%; min-width: 0; }
 }
-@media (max-width: 350px) { .sala .botones, .boleto .botones { gap: 8px; } .sala .botones { left: 8px; right: 8px; } .sala .botones .bt, .boleto .bt, .refugio .papel .bt { padding: 0 3px 6px; } }
+@media (max-width: 350px) { .juego .papel .bt { flex-basis: 100%; } .mundo .panel { padding: 16px 18px; } .mundo { --f: 540px; } .sala .botones, .boleto .botones { gap: 8px; } .sala .botones { left: 8px; right: 8px; } .sala .botones .bt, .boleto .bt, .refugio .papel .bt { padding: 0 3px 6px; } }
 @media (min-width: 451px) and (max-width: 820px) { :root { --z: 4; } }
 @media (min-width: 601px) and (max-width: 820px) { :root { --z: 5; } }
 @media (min-width: 751px) and (max-width: 820px) { :root { --z: 6; } }

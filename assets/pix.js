@@ -65,7 +65,7 @@
     R = ['']; P.forEach(function (p) { var q = (R[R.length - 1] + ' ' + p).trim(); if (R[R.length - 1] && an(q) > w) R.push(p); else R[R.length - 1] = q; });
     var firma = k + R.join('|') + el.dataset.c; if (el._f === firma) return; el._f = firma;
     el.textContent = ''; var o = document.createElement('span'); o.className = 'oculto'; o.textContent = tx; el.appendChild(o);
-    R.forEach(function (s, i) { var a = chuLetras(s, k, el.dataset.c), c = document.createElement('canvas'), cut = /[ÁÉÍÓÚÑ]/.test(s) ? 0 : 2 * k; c.width = a.width; c.height = a.height - cut; c.getContext('2d').drawImage(a, 0, -cut); c.setAttribute('aria-hidden', 'true'); if (i) c.style.marginTop = k + 'px'; el.appendChild(c); });
+    R.forEach(function (s, i) { var a = chuLetras(s, k, el.dataset.c), c = document.createElement('canvas'), cut = /[ÁÉÍÓÚÑ]/.test(s) || el.closest('.hacer') ? 0 : 2 * k; c.width = a.width; c.height = a.height - cut; c.getContext('2d').drawImage(a, 0, -cut); c.setAttribute('aria-hidden', 'true'); if (i) c.style.marginTop = k + 'px'; el.appendChild(c); });
     el.classList.add('ya');
   }
   function pon(el, tx) { if (el._tx === tx) return; el._tx = tx; pinta(el); }
@@ -124,15 +124,39 @@
       z.querySelector('.md-dato').textContent = listo ? [m.version && (en() ? 'Version ' : 'Versión ') + m.version, m.peso].filter(Boolean).join(' · ') : (en() ? 'The download button turns on here.' : 'Aquí se va a prender el botón de descarga.');
     });
   }
+  // portada: los botones del mod se ponen verdes cuando ya hay descarga
+  function modInicio() {
+    var L = todos('[data-mod-ir]'); if (!L.length) return; var ya = {}, N = { java: 'Java', bedrock: 'Bedrock' };
+    L.forEach(function (a) { var k = a.getAttribute('data-mod-ir'); ya[k] = /^https:\/\//.test(((D.mod || {})[k] || {}).url || ''); a.className = 'bt ' + (ya[k] ? 'verde' : 'morado'); });
+    var e = en(), uno = ya.java ? 'java' : 'bedrock', otro = ya.java ? 'bedrock' : 'java';
+    document.querySelector('.mod-estado').textContent = ya.java && ya.bedrock ? (e ? 'Download it free, for Java and Bedrock.' : 'Descárgalo gratis, para Java y Bedrock.') : !ya.java && !ya.bedrock ? (e ? 'Coming soon, free, for Java and Bedrock.' : 'Muy pronto, gratis, para Java y Bedrock.') : (e ? 'Download it free for ' + N[uno] + '. ' + N[otro] + ' is coming soon.' : 'Descárgalo gratis para ' + N[uno] + '. ' + N[otro] + ', muy pronto.');
+  }
+
+  /* ---- tráiler: se ve aquí mismo al tocarlo ---- */
+  function trailer() {
+    todos('[data-yt]').forEach(function (a) {
+      a.onclick = function (ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault();
+        var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-yt') + '?autoplay=1&playsinline=1&rel=0'; f.title = a.getAttribute('aria-label');
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; a.replaceWith(f); f.focus();
+        document.addEventListener('idioma', function () { if (f.isConnected) f.replaceWith(a); }, { once: true });   // al cambiar de idioma se apaga
+      };
+    });
+  }
   function pestanas() {
     var B = todos('[role=tab]'); if (!B.length) return; var abre = function (id) { B.forEach(function (b) { var on = b.id === 't-' + id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute('aria-controls')).hidden = !on; }); todos('.px-t').forEach(pinta); };
     B.forEach(function (b, i) { b.onclick = function () { abre(b.id.slice(2)); try { history.replaceState(null, '', '#' + b.id.slice(2)); } catch (_) {} }; b.onkeydown = function (ev) { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { var o = B[(i + 1) % B.length]; o.focus(); o.click(); } }; });
     abre(location.hash === '#bedrock' || (!location.hash && /Android|iPhone|iPad/i.test(navigator.userAgent)) ? 'bedrock' : 'java');   // en celular solo sirve Bedrock
+    if (/^#(java|bedrock)$/.test(location.hash)) {
+      var ir = function () { document.getElementById('descargar').scrollIntoView({ behavior: 'instant' }); }, movio = false;
+      ['wheel', 'touchstart', 'keydown'].forEach(function (e) { addEventListener(e, function () { movio = true; }, { once: true, passive: true }); });
+      requestAnimationFrame(ir); addEventListener('load', function () { setTimeout(function () { if (!movio) ir(); }, 60); }); if (document.fonts) document.fonts.ready.then(function () { if (!movio) ir(); });   // otra vez cuando ya cargó todo
+    }
   }
 
-  function todo() { cine(); mod(); todos('.px-t').forEach(pinta); todos('.foquitos').forEach(foquitos); }
+  function todo() { cine(); mod(); modInicio(); todos('.px-t').forEach(pinta); todos('.foquitos').forEach(foquitos); }
   document.addEventListener('DOMContentLoaded', function () {
-    pestanas(); lista(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000);
+    pestanas(); trailer(); lista(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000);
     if (!quieto && document.querySelector('.foquitos')) setInterval(function () { if (!document.hidden) todos('.foquitos').forEach(foquitos); }, 200);
     document.addEventListener('idioma', function () { lista(); todo(); }); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(todo, 120); });
   });
