@@ -9,7 +9,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GP = 'https://play.google.com/store/apps/details?id=com.neocortex.simonsi'
 AS = 'https://apps.apple.com/app/id6833710828'
 APP_STORE_LISTA = True    # Simon Sí ya está en la App Store (publicado 2026-11-13)
-CORREO = 'soporte.neocortexstudio@gmail.com'
+CORREO = 'soporte@neocortexstudio.com'
 
 PAGINAS = [
     # (archivo, contenido, nav activo, título es, título en, descripción es)
