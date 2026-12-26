@@ -17,14 +17,14 @@ SITIO = 'https://neocortexstudio.com/'
 # (dirección, contenido, nav activo, imagen al compartir, {idioma: (título, descripción)})
 PAGINAS = [
     ('', 'inicio.html', 'inicio', None, {
-        'es': ('Neo Cortex Studio | Simon Sí: juego, mod de Minecraft y serie', 'La página oficial de Simon Sí (Simon Si), de Cortex: el mod para Minecraft Java y Bedrock, el juego de mascota virtual para Android y iPhone, y la serie.'),
-        'en': ('Neo Cortex Studio | Simon Sí: game, Minecraft mod and series', 'The official home of Simon Sí (Simon Si), by Cortex: the mod for Minecraft Java and Bedrock, the virtual pet game for Android and iPhone, and the series.')}),
+        'es': ('Neo Cortex Studio | Simon Sí: juego, mod de Minecraft y serie', 'La página oficial de Simon Sí (Simon Si), de Cortex: el mod para Minecraft Java, el juego de mascota virtual para Android y iPhone, y la serie.'),
+        'en': ('Neo Cortex Studio | Simon Sí: game, Minecraft mod and series', 'The official home of Simon Sí (Simon Si), by Cortex: the mod for Minecraft Java, the virtual pet game for Android and iPhone, and the series.')}),
     ('simonsi/', 'simonsi.html', 'simonsi', None, {
         'es': ('Simon Sí: juego de mascota virtual para Android y iPhone', 'Descarga gratis Simon Sí (Simon Si) - Tu Mascota Virtual. Cuida a un alien que solo dice "Sí": vístelo, decora su casa y juega 19 minijuegos, también en línea.'),
         'en': ('Simon Sí: virtual pet game for Android and iPhone', 'Download Simon Sí (Simon Si) - Your Virtual Pet for free. Take care of an alien who only says "Yes": dress him up, decorate his house and play 19 minigames.')}),
-    ('mod/', 'mod.html', 'mod', 'assets/anim/mod.jpg', {
-        'es': ('Mod de Simon Sí para Minecraft (Java y Bedrock) | Cortex', 'El mod de Simon Sí (Simon Si), hecho por Cortex: un mod gratis para Minecraft con historia y jefes. Java 1.20.1 con Forge y addon para Bedrock. No es un producto oficial.'),
-        'en': ('Simon Sí mod for Minecraft (Java and Bedrock) | Cortex', 'The Simon Sí (Simon Si) mod by Cortex: a free mod for Minecraft with a story and bosses. Java 1.20.1 with Forge, and an add-on for Bedrock. Not an official product.')}),
+    ('mod/', 'mod.html', 'mod', 'assets/mod/portada.jpg', {
+        'es': ('Simon Sí - Tu Mejor Amigo | Mod para Minecraft Java 1.20.1', 'Tomas una corona y algo cae del cielo. La temporada 1 de Simon Sí (Simon Si) te pasa a ti, en un mod gratis para Java 1.20.1 con Forge. No es un producto oficial.'),
+        'en': ('Simon Sí - Your Best Friend | Minecraft Java 1.20.1 mod', 'You take a crown and something falls from the sky. Season 1 of Simon Sí (Simon Si) happens to you, in a free mod for Java 1.20.1 with Forge. In Spanish. Not an official product.')}),
     ('serie/', 'serie.html', 'serie', None, {
         'es': ('Simon Si - La Serie | Episodios cada sábado', 'Los episodios de Simon Si - La Serie, de Cortex. Uno nuevo cada sábado a las 5 pm, hora del centro de México, en YouTube.'),
         'en': ('Simon Si - The Series | New episodes every Saturday', 'Episodes of Simon Si - The Series, by Cortex. A new one every Saturday at 5 pm, Central Mexico time, on YouTube.')}),
@@ -33,10 +33,11 @@ PAGINAS = [
     ('404.html', '404.html', '', None, {'es': ('Página no encontrada', 'Esta página no existe.'), 'en': ('Page not found', '')}),
 ]
 JUNTOS = ('soporte.html', 'privacidad.html', '404.html')   # los dos idiomas en la misma página; se cambian con assets/idioma.js
+MOD = dict(re.findall(r"(url|version|peso): '([^']+)'", re.search(r'java: \{.*?\}', open(os.path.join(RAIZ, 'assets', 'datos.js'), encoding='utf-8').read()).group(0)))   # el enlace del mod queda escrito en la página: sirve hasta sin JavaScript
 L = None   # idioma de la página que se está armando; None = los dos
 
 def dos(m):
-    t = re.match(r'T (\d) (\d) (\w+)\|(.*)', m.group(1), re.S)
+    t = re.match(r'T (\d+) (\d+) (\w+)\|(.*)', m.group(1), re.S)
     es, en = (t.group(4) if t else m.group(1)).split('|')
     letra = f' data-k="{t.group(1)}" data-m="{t.group(2)}" data-c="{t.group(3)}"' if t else ''
     if L: x = en if L == 'en' else es; return f'<span class="px-t"{letra}>{x}</span>' if t else x
@@ -52,6 +53,26 @@ def botones_tiendas():
 
 def video(r, n, w, h, alt='', cl='', l='', cel=''):   # se carga y se reproduce solo cuando se ve (assets/pix.js); mientras, la primera imagen
     return f'<video class="{cl}"' + (f' lang="{l}"' if l and not L else '') + f' width="{w}" height="{h}" poster="{r}assets/anim/{n}.jpg" data-v="{r}assets/anim/{n}.mp4"' + (f' data-cel="{r}assets/anim/{cel}"' if cel else '') + ' muted loop playsinline preload="none"' + (f' aria-label="{alt}"' if alt else ' aria-hidden="true"') + '></video>'
+
+# ---- tomas del mod: assets/mod/<nombre>.mp4 + .jpg (video) o .webp (foto). Si falta una, queda su marco vacío del mismo tamaño ----
+def hay(n): return os.path.exists(os.path.join(RAIZ, 'assets', 'mod', n))
+def toma(r, n, alt):
+    a = f'{r}assets/mod/{n}'; t = f' width="960" height="540"'
+    if hay(n + '.mp4'): return f'<video{t} data-p="{a}.jpg" data-v="{a}.mp4" muted loop playsinline preload="none" role="img" aria-label="{alt}"></video>'
+    if hay(n + '.webp'): return f'<img{t} src="{a}.webp" loading="lazy" alt="{alt}">'
+    print('   falta la toma', n); return f'<div class="marco"><span>{"Footage goes here" if L == "en" else "Aquí va la toma"}: {alt}</span></div>'
+def fondo(r, n):   # a todo lo ancho; la imagen se ve enseguida y el video entra encima. En celular, <n>_cel
+    a = f'{r}assets/mod/{n}'; lento = '' if n in ('portada', 'cartel') else ' loading="lazy"'
+    if not hay(n + '.jpg'): print('   falta la toma', n); return f'<div class="fondo marco"><span>{"Footage goes here" if L == "en" else "Aquí va la toma"}: {n}</span></div>'
+    x = '<picture>' + (f'<source media="(max-width: 820px)" srcset="{a}_cel.jpg">' if hay(n + '_cel.jpg') else '') + f'<img class="fondo" src="{a}.jpg"{lento} alt=""></picture>'
+    if hay(n + '.mp4'): x += f'<video class="fondo" data-v="{a}.mp4"' + (f' data-cel="{a}_cel"' if hay(n + '_cel.mp4') else '') + ' muted loop playsinline preload="none" aria-hidden="true"></video>'
+    return x
+
+def cinematica(r):   # la única con sonido: no corre sola. Sin JavaScript se ve con los controles del navegador
+    a = f'{r}assets/mod/inicio'; e = L == 'en'
+    if not hay('inicio.mp4'): print('   falta la cinemática'); return f'<div class="cinema marco"><span>{"The opening scene goes here (53 s, with sound)" if e else "Aquí va la cinemática del inicio (53 s, con sonido)"}</span></div>'
+    v = lambda n: f'?v={int(os.path.getsize(os.path.join(RAIZ, "assets", "mod", n)))}'
+    return f'<div class="cinema" data-cinema="{"Play the opening scene" if e else "Reproducir la escena del inicio"}"><video width="1280" height="720" data-p="{a}.jpg" src="{a}.mp4{v("inicio.mp4")}" controls playsinline preload="none" aria-label="{"Opening scene of the mod: Simon running away from his planet" if e else "Escena del inicio del mod: Simon huye de su planeta"}">' + (f'<track kind="subtitles" src="{a}.vtt" srclang="en" label="English" default>' if e else '') + '</video></div>'
 
 CLIPS = [('casa', 'La casa de Simón', "Simon's house"), ('bolos', 'Boliche Chu-Si', 'Chu-Si bowling'), ('ropa', 'Más de 500 prendas', 'Over 500 clothing items'), ('ski', 'Simon Ski', 'Simon Ski'), ('mascotas', 'El refugio de mascotas', 'The pet shelter'), ('basurero', 'Escapa del basurero', 'Junkyard escape')]
 def capturas(r): return ''.join(video(r, f'{n}_{l}', 480, 854, t, '', l) for l, k in (('es', 1), ('en', 2)) if L in (None, l) for n, t in ((c[0], c[k]) for c in CLIPS))
@@ -89,7 +110,7 @@ def datos(dire, url, tit, desc, img):
         y = TRAILER[L][0]; n, f = TRAILER_DATO[L]
         G += [{'@type': ['MobileApplication', 'VideoGame'], 'name': 'Simon Sí - ' + ('Your Virtual Pet' if e else 'Tu Mascota Virtual'), 'alternateName': ['Simon Si', 'Simón Sí'], 'description': desc, 'url': url, 'image': SITIO + 'assets/img/icono.png', 'applicationCategory': 'GameApplication', 'operatingSystem': 'Android, iOS', 'inLanguage': ['es', 'en'], 'offers': gratis, 'installUrl': GP, 'sameAs': [GP, AS], 'author': cor, 'publisher': est},
               {'@type': 'VideoObject', 'name': n, 'description': desc, 'thumbnailUrl': f'{SITIO}assets/img/trailer_{L}.jpg', 'uploadDate': f, 'duration': 'PT1M1S', 'embedUrl': 'https://www.youtube-nocookie.com/embed/' + y, 'url': 'https://www.youtube.com/watch?v=' + y}]
-    if dire == 'mod/': G.append({'@type': 'SoftwareApplication', 'name': 'Simon Sí - ' + ('Your best friend' if e else 'Tu mejor amigo'), 'alternateName': ['Simon Si mod', 'Simon mod', 'Cortex mod'], 'description': desc, 'url': url, 'image': img, 'applicationCategory': 'GameApplication', 'applicationSubCategory': 'Mod', 'operatingSystem': 'Minecraft: Java Edition 1.20.1 (Forge), Minecraft Bedrock', 'isAccessibleForFree': True, 'inLanguage': ['es', 'en'], 'author': cor, 'publisher': est})
+    if dire == 'mod/': G.append({'@type': 'SoftwareApplication', 'name': 'Simon Sí - ' + ('Your Best Friend' if e else 'Tu Mejor Amigo'), 'alternateName': ['Simon Si mod', 'Simon mod', 'Cortex mod'], 'description': desc, 'url': url, 'image': img, 'applicationCategory': 'GameApplication', 'applicationSubCategory': 'Mod', 'operatingSystem': 'Minecraft: Java Edition 1.20.1 (Forge)', 'isAccessibleForFree': True, 'offers': gratis, 'inLanguage': 'es', 'author': cor, 'publisher': est})
     if dire == 'serie/': G.append({'@type': 'CreativeWorkSeries', 'name': 'Simon Si - ' + ('The Series' if e else 'La Serie'), 'description': desc, 'url': url, 'creator': cor, 'publisher': est, 'sameAs': 'https://www.youtube.com/@MrSimonSi'})
     if dire: G.append({'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Neo Cortex Studio', 'item': SITIO + ('en/' if e else '')}, {'@type': 'ListItem', 'position': 2, 'name': tit.split(' | ')[0], 'item': url}]})
     return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': G}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') + '</script>'
@@ -103,10 +124,13 @@ def pagina(dire, cont, activo, img, textos, idioma):
     tit, desc = textos[idioma]; es_url, en_url = SITIO + dire, SITIO + 'en/' + dire; url = en_url if e else es_url
     img = SITIO + (img or f"assets/img/{'banner_en' if e else 'portada_es'}.png")
     cuerpo = open(os.path.join(RAIZ, 'herramientas', 'contenido', cont), encoding='utf-8').read()
-    cuerpo = cuerpo.replace('{{CINE}}', cine(r, 0)).replace('{{CINE1}}', cine(r, 1)).replace('{{CAPTURAS}}', capturas(r)).replace('{{TRAILER}}', trailer(r)).replace('{{MOD}}', video(r, 'mod', 1600, 634, cl='fondo', cel='mod_cel')).replace('{{MOD_DIA}}', video(r, 'mod_dia', 920, 480, 'Simon the day he fell from the sky, inside the mod' if e else 'Simon el día que cayó del cielo, dentro del mod', 'foto')).replace('{{FUT}}', ''.join(video(r, f'fut_{l}', 1100, 550, 'Simon Ball', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TORRES}}', ''.join(video(r, f'torres_{l}', 1040, 520, 'Keke Defense', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TIENDAS}}', botones_tiendas()).replace('{{CORREO}}', CORREO)
+    cuerpo = cuerpo.replace('{{CINE}}', cine(r, 0)).replace('{{CINE1}}', cine(r, 1)).replace('{{CAPTURAS}}', capturas(r)).replace('{{TRAILER}}', trailer(r)).replace('{{FUT}}', ''.join(video(r, f'fut_{l}', 1100, 550, 'Simon Ball', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TORRES}}', ''.join(video(r, f'torres_{l}', 1040, 520, 'Keke Defense', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TIENDAS}}', botones_tiendas()).replace('{{CORREO}}', CORREO)
+    if '{{CINEMATICA}}' in cuerpo: cuerpo = cuerpo.replace('{{CINEMATICA}}', cinematica(r))
+    cuerpo = re.sub(r'\{\{FONDO (\w+)\}\}', lambda m: fondo(r, m.group(1)), cuerpo)
+    cuerpo = re.sub(r'\{\{TOMA (\w+)\|(.+?)\|(.+?)\}\}', lambda m: toma(r, m.group(1), m.group(3 if e else 2)), cuerpo)
     cuerpo = re.sub(r'href="\{\{R\}\}(mod|simonsi|serie)/', lambda m: f'href="{P}{m.group(1)}/', cuerpo)
     if e: cuerpo = re.sub(r'<p lang="es">.*?</p>', '', cuerpo).replace('href="{{R}}soporte/"', 'href="{{R}}soporte/?lang=en"')
-    cuerpo = cuerpo.replace('{{R}}', r)
+    cuerpo = cuerpo.replace('{{R}}', r).replace('{{MODURL}}', MOD['url']).replace('{{MODDATO}}', MOD['version'] + ' · ' + MOD['peso'])
     legal = cont in ('soporte.html', 'privacidad.html')   # sus textos no se tocan: solo cambia el marco
     cuerpo = f'<div class="hoja"><main id="m" class="ancho">\n{cuerpo}\n</main></div>' if legal else f'<main id="m">\n{atajos(cuerpo)}\n</main>'
     nav = [('inicio', '', 'casa', 'Inicio', 'Home'), ('simonsi', 'simonsi/', 'simon', 'Juego', 'Game'), ('mod', 'mod/', 'pico', 'Mod', 'Mod'), ('serie', 'serie/', 'tele', 'Serie', 'Series')]
@@ -140,10 +164,10 @@ def pagina(dire, cont, activo, img, textos, idioma):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{r}assets/img/favicon_estudio.png">
 <link rel="apple-touch-icon" href="{r}assets/img/logo_neocortex_180.png">
-<link rel="stylesheet" href="{r}assets/estilo.css?v=6">
-<script src="{r}assets/idioma.js?v=6"></script>
-<script src="{r}assets/datos.js?v=6" defer></script>
-<script src="{r}assets/pix.js?v=6" defer></script>
+<link rel="stylesheet" href="{r}assets/estilo.css?v=8">
+<script src="{r}assets/idioma.js?v=8"></script>
+<script src="{r}assets/datos.js?v=8" defer></script>
+<script src="{r}assets/pix.js?v=8" defer></script>
 </head>
 <body>
 <a class="salta" href="#m">{salta}</a>

@@ -116,29 +116,24 @@
     todos('.px-t', z).forEach(pinta);
   }
 
-  /* ---- descargas del mod: también de datos.js; sin enlace dice PRONTO ---- */
-  function mod() {
-    todos('[data-mod]').forEach(function (z) {
-      var m = (D.mod || {})[z.getAttribute('data-mod')] || {}, a = z.querySelector('.bt'), listo = /^https:\/\//.test(m.url || ''); a.className = 'bt grande ' + (listo ? 'verde' : 'oscuro'); if (listo) a.href = m.url; else a.removeAttribute('href');
-      pon(a.querySelector('.px-t'), listo ? (en() ? 'Download' : 'Descargar') : (en() ? 'Coming soon' : 'Muy pronto'));
-      z.querySelector('.md-dato').textContent = listo ? [m.version && (en() ? 'Version ' : 'Versión ') + m.version, m.peso].filter(Boolean).join(' · ') : (en() ? 'The download button turns on here.' : 'Aquí se va a prender el botón de descarga.');
-    });
-  }
-  // portada: los botones del mod se ponen verdes cuando ya hay descarga
-  function modInicio() {
-    var L = todos('[data-mod-ir]'); if (!L.length) return; var ya = {}, N = { java: 'Java', bedrock: 'Bedrock' };
-    L.forEach(function (a) { var k = a.getAttribute('data-mod-ir'); ya[k] = /^https:\/\//.test(((D.mod || {})[k] || {}).url || ''); a.className = 'bt ' + (ya[k] ? 'verde' : 'morado'); });
-    var e = en(), uno = ya.java ? 'java' : 'bedrock', otro = ya.java ? 'bedrock' : 'java';
-    document.querySelector('.mod-estado').textContent = ya.java && ya.bedrock ? (e ? 'Download it free, for Java and Bedrock.' : 'Descárgalo gratis, para Java y Bedrock.') : !ya.java && !ya.bedrock ? (e ? 'Coming soon, free, for Java and Bedrock.' : 'Muy pronto, gratis, para Java y Bedrock.') : (e ? 'Download it free for ' + N[uno] + '. ' + N[otro] + ' is coming soon.' : 'Descárgalo gratis para ' + N[uno] + '. ' + N[otro] + ', muy pronto.');
-  }
-
   /* ---- videos cortos: se bajan y corren solo cuando se ven; con «menos movimiento» o ahorro de datos se queda la imagen ---- */
   function videos() {
     var L = todos('video[data-v]'), cel = innerWidth <= 820, ahorra = navigator.connection && navigator.connection.saveData;
-    L.forEach(function (v) { if (cel && v.dataset.cel) { v.poster = v.dataset.cel + '.jpg'; v.dataset.v = v.dataset.cel + '.mp4'; } v.muted = true; });
+    L.forEach(function (v) { if (cel && v.dataset.cel) { v.dataset.v = v.dataset.cel + '.mp4'; } v.muted = true; });
+    var P = todos('video[data-p]'), pone = function (v) { v.poster = v.dataset.p; };   // la imagen de cada video se baja al irse acercando
+    if (window.IntersectionObserver) { var i = new IntersectionObserver(function (E) { E.forEach(function (x) { if (x.isIntersecting) { pone(x.target); i.unobserve(x.target); } }); }, { rootMargin: '900px' }); P.forEach(function (v) { i.observe(v); }); } else P.forEach(pone);
     if (quieto || ahorra || !window.IntersectionObserver) return;
     var o = new IntersectionObserver(function (E) { E.forEach(function (x) { var v = x.target; if (x.isIntersecting) { if (!v.src) v.src = v.dataset.v; var p = v.play(); if (p) p.catch(function () {}); } else if (v.src) v.pause(); }); }, { rootMargin: '120px' });
     L.forEach(function (v) { o.observe(v); });
+  }
+
+  /* ---- la escena del inicio del mod: con sonido, empieza solo al tocar el botón ---- */
+  function cinema() {
+    todos('[data-cinema]').forEach(function (z) {
+      var v = z.querySelector('video'), b = document.createElement('button'); b.type = 'button'; b.className = 'dale'; b.setAttribute('aria-label', z.dataset.cinema); b.innerHTML = '<span class="play"></span>'; v.controls = false; z.appendChild(b);
+      b.onclick = function () { b.hidden = true; v.controls = true; v.play().catch(function () { v.controls = true; }); v.focus(); };
+      v.onended = function () { if (document.fullscreenElement) document.exitFullscreen(); v.controls = false; v.load(); b.hidden = false; };
+    });
   }
 
   /* ---- tráiler: se ve aquí mismo al tocarlo ---- */
@@ -152,20 +147,9 @@
       };
     });
   }
-  function pestanas() {
-    var B = todos('[role=tab]'); if (!B.length) return; var abre = function (id) { B.forEach(function (b) { var on = b.id === 't-' + id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute('aria-controls')).hidden = !on; }); todos('.px-t').forEach(pinta); };
-    B.forEach(function (b, i) { b.onclick = function () { abre(b.id.slice(2)); try { history.replaceState(null, '', '#' + b.id.slice(2)); } catch (_) {} }; b.onkeydown = function (ev) { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { var o = B[(i + 1) % B.length]; o.focus(); o.click(); } }; });
-    abre(location.hash === '#bedrock' || (!location.hash && /Android|iPhone|iPad/i.test(navigator.userAgent)) ? 'bedrock' : 'java');   // en celular solo sirve Bedrock
-    if (/^#(java|bedrock)$/.test(location.hash)) {
-      var ir = function () { document.getElementById('descargar').scrollIntoView({ behavior: 'instant' }); }, movio = false;
-      ['wheel', 'touchstart', 'keydown'].forEach(function (e) { addEventListener(e, function () { movio = true; }, { once: true, passive: true }); });
-      requestAnimationFrame(ir); addEventListener('load', function () { setTimeout(function () { if (!movio) ir(); }, 60); }); if (document.fonts) document.fonts.ready.then(function () { if (!movio) ir(); });   // otra vez cuando ya cargó todo
-    }
-  }
-
-  function todo() { cine(); mod(); modInicio(); todos('.px-t').forEach(pinta); todos('.foquitos').forEach(foquitos); }
+  function todo() { cine(); todos('.px-t').forEach(pinta); todos('.foquitos').forEach(foquitos); }
   document.addEventListener('DOMContentLoaded', function () {
-    pestanas(); videos(); trailer(); lista(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000);
+    videos(); cinema(); trailer(); lista(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000);
     if (!quieto && document.querySelector('.foquitos')) setInterval(function () { if (!document.hidden) todos('.foquitos').forEach(foquitos); }, 200);
     document.addEventListener('idioma', function () { lista(); todo(); }); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(todo, 120); });
   });
