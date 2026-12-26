@@ -1,0 +1,25 @@
+# Revisa la lista de YouTube de la serie y anota los episodios nuevos en la rama «episodios», que la página lee.
+# No cambia nada de la página. A mano: pestaña Actions > Episodios > Run workflow.
+name: Episodios
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '9,39 * * * *'
+    - cron: '1-59/5 23 * * 6'   # sábado de 5 a 6 pm de México: cada 5 minutos
+permissions:
+  contents: write
+concurrency: episodios
+jobs:
+  revisa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer la lista y guardar
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git fetch --depth 1 origin episodios; then git worktree add -B episodios ../datos FETCH_HEAD; else git worktree add --orphan -b episodios ../datos; fi
+          python3 herramientas/episodios.py ../datos
+          cd ../datos && git add -A
+          git diff --cached --quiet || { git commit -qm 'Episodios al día'; git push -q origin HEAD:episodios; }

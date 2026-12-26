@@ -126,7 +126,7 @@
       z.classList.toggle('salio', !A.prox); if (A.prox) { pon(q('.ci-d'), d > 99 ? String(d) : dos(d)); pon(q('.ci-h'), dos(h)); pon(q('.ci-m'), dos(m)); pon(q('.ci-s'), dos(s)); }
       var f = q('.ci-fecha'); if (f) { var t = A.prox ? cuando(c.fecha) : (bien(c.youtube) ? (en() ? 'Out since ' : 'Salió el ') : (en() ? 'Premiere: ' : 'Estreno: ')) + fecha(c.fecha, 1); if (f.textContent !== t) f.textContent = t; }
       var g = q('.se-ver'); if (g) pon(g.querySelector('.px-t'), A.ult && bien(A.ult.youtube) ? (en() ? 'Watch episode ' : 'Ver episodio ') + A.ult.n : (en() ? 'See the series' : 'Ver la serie'));
-      var v = bien((A.ult || {}).youtube) ? A.ult : null; todos('.ci-ver', z).forEach(function (a) { a.href = v && !demo ? 'https://www.youtube.com/watch?v=' + v.youtube : S.canal; pon(a.querySelector('.px-t'), v ? (en() ? 'Watch episode ' : 'Ver episodio ') + v.n : (en() ? 'Go to the channel' : 'Ir al canal')); });
+      var v = bien((A.ult || {}).youtube) ? A.ult : null; todos('.ci-ver', z).forEach(function (a) { a.href = v && !demo ? 'https://www.youtube.com/watch?v=' + v.youtube : A.ult && S.lista ? S.lista : S.canal; pon(a.querySelector('.px-t'), v ? (en() ? 'Watch episode ' : 'Ver episodio ') + v.n : A.ult && S.lista ? (en() ? 'Watch on YouTube' : 'Ver en YouTube') : (en() ? 'Go to the channel' : 'Ir al canal')); });
     });
   }
   function lista() {
@@ -134,13 +134,28 @@
     A.todos.concat([null]).forEach(function (c) {
       var li = document.createElement('li'), sale = c && Date.parse(c.fecha) <= ya, ver = sale && bien(c.youtube), a = document.createElement(ver ? 'a' : 'div'); if (ver) { a.href = demo ? '#' : 'https://www.youtube.com/watch?v=' + c.youtube; a.target = demo ? '' : '_blank'; a.rel = 'noopener'; }
       a.className = 'cuadro' + (ver ? '' : ' cerrado'); var f = document.createElement('div'); f.className = 'cu-foto';
-      if (c && c.img) { var im = new Image(); im.src = R + c.img; im.alt = ''; f.appendChild(im); } else f.innerHTML = '<span class="px-t" data-una data-k="5" data-m="4" data-c="' + (c ? 'oro' : 'crema') + '">' + (c ? c.n : '?') + '</span>';
+      if (c && c.img) { var im = new Image(); im.src = /^(https:|\/)/.test(c.img) ? c.img : R + c.img; im.alt = ''; f.appendChild(im); } else f.innerHTML = '<span class="px-t" data-una data-k="5" data-m="4" data-c="' + (c ? 'oro' : 'crema') + '">' + (c ? c.n : '?') + '</span>';
       a.appendChild(f); var t = document.createElement('div'); t.className = 'cu-tx';
       t.innerHTML = '<span class="px-t" data-k="2" data-m="2" data-c="blanco"></span><p></p>'; t.firstChild.textContent = c ? tit(c) : (en() ? 'More episodes' : 'Más episodios');
       t.lastChild.textContent = !c ? (en() ? 'A new one every Saturday' : 'Uno nuevo cada sábado') : ver ? (en() ? 'Watch on YouTube' : 'Ver en YouTube') : sale ? (en() ? 'On the channel' : 'Ya está en el canal') : fecha(c.fecha);
       a.appendChild(t); li.appendChild(a); z.appendChild(li);
     });
     todos('.px-t', z).forEach(pinta);
+  }
+
+  /* Los episodios nuevos llegan solos: GitHub lee la lista de YouTube y los anota (herramientas/episodios.py). Lo escrito en datos.js manda en título y fecha; la miniatura, la de YouTube */
+  function solos() {
+    if (demo || !S.auto || !window.fetch) return;
+    fetch(S.auto + 'episodios.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (Y) {
+      var cambio = false; Object.keys(Y).forEach(function (k) {
+        var y = Y[k], n = +k, c = S.capitulos.filter(function (x) { return x.n === n; })[0]; if (!n || !y || !bien(y.youtube)) return;
+        var foto = /^[\w.-]+\.jpg$/.test(y.img || '') ? S.auto + y.img : '';
+        if (!c) { c = { n: n, es: String(y.es || ''), en: '', fecha: y.fecha, img: '' }; S.capitulos.push(c); }
+        if (foto && c.img !== foto && Date.parse(c.fecha) <= Date.now()) { c.img = foto; cambio = true; }
+        if (c.youtube !== y.youtube) { c.youtube = y.youtube; cambio = true; }
+      });
+      if (cambio) { cine(); lista(); horarios(); }
+    }).catch(function () { });
   }
 
   /* ---- videos cortos: se bajan y corren solo cuando se ven; con «menos movimiento» o ahorro de datos se queda la imagen ---- */
@@ -176,7 +191,7 @@
   }
   function todo() { cine(); todos('.px-t').forEach(pinta); todos('.foquitos').forEach(foquitos); }
   document.addEventListener('DOMContentLoaded', function () {
-    videos(); cinema(); trailer(); lista(); horarios(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000);
+    videos(); cinema(); trailer(); lista(); horarios(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000); solos(); setInterval(function () { var u = activo().ult; if (!document.hidden && u && !bien(u.youtube)) solos(); }, 120000);
     if (!quieto && document.querySelector('.foquitos')) setInterval(function () { if (!document.hidden) todos('.foquitos').forEach(foquitos); }, 200);
     document.addEventListener('idioma', function () { lista(); horarios(); todo(); }); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(todo, 120); });
   });

@@ -82,12 +82,16 @@ TRAILER = {'es': ('dVjgP1PQEBU', 'Ver el tráiler de Simon Sí'), 'en': ('5opZWi
 def trailer(r): return '<div class="trailer" id="trailer">' + ''.join(f'<div class="video" lang="{l}"><a href="https://www.youtube.com/watch?v={y}" data-yt="{y}" target="_blank" rel="noopener" aria-label="{t}"><img src="{r}assets/img/trailer_{l}.jpg" width="1280" height="720" loading="lazy" alt=""><span class="play"></span></a></div>' for l, (y, t) in TRAILER.items() if L in (None, l)) + '</div>'
 
 def reloj(k, m): return ''.join(f'<div><span class="px-t ci-{c}" data-una data-k="{k}" data-m="{m}" data-c="blanco">00</span>[[{es}|{en}]]</div>' for c, es, en in (('d', 'días', 'days'), ('h', 'horas', 'hours'), ('m', 'min', 'min'), ('s', 'seg', 'sec')))
+# el logo oficial (Marca/Logo/Oficial): con el banner de la temporada; en inglés, sin banner y con el nombre debajo
+def logo1(r):
+    if L == 'es': return f'<img class="lg" src="{r}assets/img/logo_t1.webp" width="1200" height="465" alt="Simon Sí - Tu Mejor Amigo">'
+    return f'<img class="lg" src="{r}assets/img/logo_simonsi.webp" width="1000" height="247" alt="Simon Sí"><span class="oculto"> - </span>[[T 3 2 blanco|Tu Mejor Amigo|Your Best Friend]]'
 def cine(r, pag):
     h = 'h1' if pag else 'h2'; yt = 'https://www.youtube.com/@MrSimonSi'
     n = lambda c, es, en: f'<div><span class="px-t ci-{c}" data-una data-k="7" data-m="3" data-c="blanco">00</span>[[{es}|{en}]]</div>'
     otro = '' if pag else boton('morado', '{{R}}serie/', 'Ver la serie', 'See the series', False)
     x = f"""<section class="cine" data-cine>
-  <{h} class="foquitos">[[T 4 2 oro|Simon Si - La Serie|Simon Si - The Series]]</{h}>
+  <{h} class="foquitos"><img class="lg" src="{r}assets/img/logo_simonsi.webp" width="1000" height="247" alt="Simon Si"><span class="oculto"> - </span>[[T 3 2 oro|La Serie|The Series]]</{h}>
   <div class="ci"><picture><source media="(max-width: 820px)" srcset="{r}assets/pix/cine_alto.png"><img src="{r}assets/pix/cine_ancho.png" alt=""></picture>
     <div class="ci-p"><span class="px-t ci-cap" data-k="3" data-m="2" data-c="crema">{'Episode 1' if L == 'en' else 'Episodio 1'}</span><span class="px-t ci-tit" data-k="6" data-m="3" data-c="oro">{'Your Best Friend' if L == 'en' else 'Tu Mejor Amigo'}</span>
       <div class="reloj">{n('d', 'días', 'days')}{n('h', 'horas', 'hours')}{n('m', 'min', 'min')}{n('s', 'seg', 'sec')}</div></div>
@@ -131,7 +135,7 @@ def pagina(dire, cont, activo, img, textos, idioma):
     tit, desc = textos[idioma]; es_url, en_url = SITIO + dire, SITIO + 'en/' + dire; url = en_url if e else es_url
     img = SITIO + (img or f"assets/img/{'banner_en' if e else 'portada_es'}.png")
     cuerpo = open(os.path.join(RAIZ, 'herramientas', 'contenido', cont), encoding='utf-8').read()
-    cuerpo = cuerpo.replace('{{CINE}}', cine(r, 0)).replace('{{CINE1}}', cine(r, 1)).replace('{{CAPTURAS}}', capturas(r)).replace('{{TRAILER}}', trailer(r)).replace('{{FUT}}', ''.join(video(r, f'fut_{l}', 1100, 550, 'Simon Ball', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TORRES}}', ''.join(video(r, f'torres_{l}', 1040, 520, 'Keke Defense', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TIENDAS}}', botones_tiendas()).replace('{{CORREO}}', CORREO)
+    cuerpo = cuerpo.replace('{{LOGO1}}', logo1(r)).replace('{{CINE}}', cine(r, 0)).replace('{{CINE1}}', cine(r, 1)).replace('{{CAPTURAS}}', capturas(r)).replace('{{TRAILER}}', trailer(r)).replace('{{FUT}}', ''.join(video(r, f'fut_{l}', 1100, 550, 'Simon Ball', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TORRES}}', ''.join(video(r, f'torres_{l}', 1040, 520, 'Keke Defense', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TIENDAS}}', botones_tiendas()).replace('{{CORREO}}', CORREO)
     if '{{CINEMATICA}}' in cuerpo: cuerpo = cuerpo.replace('{{CINEMATICA}}', cinematica(r))
     cuerpo = cuerpo.replace('{{RELOJ}}', reloj(4, 3))
     cuerpo = re.sub(r'\{\{FONDO (\w+)\}\}', lambda m: fondo(r, m.group(1)), cuerpo)
@@ -172,10 +176,10 @@ def pagina(dire, cont, activo, img, textos, idioma):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{r}assets/img/favicon_estudio.png">
 <link rel="apple-touch-icon" href="{r}assets/img/logo_neocortex_180.png">
-<link rel="stylesheet" href="{r}assets/estilo.css?v=9">
-<script src="{r}assets/idioma.js?v=9"></script>
-<script src="{r}assets/datos.js?v=9" defer></script>
-<script src="{r}assets/pix.js?v=9" defer></script>
+<link rel="stylesheet" href="{r}assets/estilo.css?v=10">
+<script src="{r}assets/idioma.js?v=10"></script>
+<script src="{r}assets/datos.js?v=10" defer></script>
+<script src="{r}assets/pix.js?v=10" defer></script>
 </head>
 <body>
 <a class="salta" href="#m">{salta}</a>
