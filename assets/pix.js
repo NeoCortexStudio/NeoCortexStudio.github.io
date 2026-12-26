@@ -98,7 +98,8 @@
       var q = function (s) { return z.querySelector(s); }, d = Math.floor(falta / 864e5), h = Math.floor(falta / 36e5) % 24, m = Math.floor(falta / 6e4) % 60, s = Math.floor(falta / 1e3) % 60;
       pon(q('.ci-cap'), (en() ? 'Episode ' : 'Episodio ') + c.n); pon(q('.ci-tit'), tit(c));
       z.classList.toggle('salio', !A.prox); if (A.prox) { pon(q('.ci-d'), d > 99 ? String(d) : dos(d)); pon(q('.ci-h'), dos(h)); pon(q('.ci-m'), dos(m)); pon(q('.ci-s'), dos(s)); }
-      var f = q('.ci-fecha'); if (f) { var t = A.prox ? fecha(c.fecha) + (en() ? ', 5\u00a0pm (Central\u00a0Mexico)' : ', 5\u00a0pm (centro\u00a0de\u00a0México)') : (bien(c.youtube) ? (en() ? 'Out since ' : 'Salió el ') : (en() ? 'Premiere: ' : 'Estreno: ')) + fecha(c.fecha, 1); if (f.textContent !== t) f.textContent = t; }
+      var f = q('.ci-fecha'); if (f) { var t = A.prox ? fecha(c.fecha) + (en() ? ', 5\u00a0pm (Central\u00a0Mexico)' : ', 5\u00a0pm (centro\u00a0de\u00a0México)') : (bien(c.youtube) ? (en() ? 'Out since ' : 'Salió el ') : (en() ? 'Premiere: ' : 'Estreno: ')) + fecha(c.fecha, 1); if (f.hasAttribute('data-hoy') && A.prox && fecha(c.fecha) === fecha(Date.now())) t = en() ? 'Today at 5\u00a0pm (Central\u00a0Mexico)' : 'Hoy a las 5\u00a0p.\u00a0m. (centro\u00a0de\u00a0México)'; if (f.textContent !== t) f.textContent = t; }
+      var g = q('.se-ver'); if (g) pon(g.querySelector('.px-t'), A.ult && bien(A.ult.youtube) ? (en() ? 'Watch episode ' : 'Ver episodio ') + A.ult.n : (en() ? 'See the series' : 'Ver la serie'));
       var v = bien((A.ult || {}).youtube) ? A.ult : null; todos('.ci-ver', z).forEach(function (a) { a.href = v && !demo ? 'https://www.youtube.com/watch?v=' + v.youtube : S.canal; pon(a.querySelector('.px-t'), v ? (en() ? 'Watch episode ' : 'Ver episodio ') + v.n : (en() ? 'Go to the channel' : 'Ir al canal')); });
     });
   }

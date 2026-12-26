@@ -81,6 +81,7 @@ def capturas(r): return ''.join(video(r, f'{n}_{l}', 480, 854, t, '', l) for l, 
 TRAILER = {'es': ('dVjgP1PQEBU', 'Ver el tráiler de Simon Sí'), 'en': ('5opZWiS7iVU', 'Watch the Simon Sí trailer')}
 def trailer(r): return '<div class="trailer" id="trailer">' + ''.join(f'<div class="video" lang="{l}"><a href="https://www.youtube.com/watch?v={y}" data-yt="{y}" target="_blank" rel="noopener" aria-label="{t}"><img src="{r}assets/img/trailer_{l}.jpg" width="1280" height="720" loading="lazy" alt=""><span class="play"></span></a></div>' for l, (y, t) in TRAILER.items() if L in (None, l)) + '</div>'
 
+def reloj(k, m): return ''.join(f'<div><span class="px-t ci-{c}" data-una data-k="{k}" data-m="{m}" data-c="blanco">00</span>[[{es}|{en}]]</div>' for c, es, en in (('d', 'días', 'days'), ('h', 'horas', 'hours'), ('m', 'min', 'min'), ('s', 'seg', 'sec')))
 def cine(r, pag):
     h = 'h1' if pag else 'h2'; yt = 'https://www.youtube.com/@MrSimonSi'
     n = lambda c, es, en: f'<div><span class="px-t ci-{c}" data-una data-k="7" data-m="3" data-c="blanco">00</span>[[{es}|{en}]]</div>'
@@ -126,6 +127,7 @@ def pagina(dire, cont, activo, img, textos, idioma):
     cuerpo = open(os.path.join(RAIZ, 'herramientas', 'contenido', cont), encoding='utf-8').read()
     cuerpo = cuerpo.replace('{{CINE}}', cine(r, 0)).replace('{{CINE1}}', cine(r, 1)).replace('{{CAPTURAS}}', capturas(r)).replace('{{TRAILER}}', trailer(r)).replace('{{FUT}}', ''.join(video(r, f'fut_{l}', 1100, 550, 'Simon Ball', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TORRES}}', ''.join(video(r, f'torres_{l}', 1040, 520, 'Keke Defense', l=l) for l in ('es', 'en') if L in (None, l))).replace('{{TIENDAS}}', botones_tiendas()).replace('{{CORREO}}', CORREO)
     if '{{CINEMATICA}}' in cuerpo: cuerpo = cuerpo.replace('{{CINEMATICA}}', cinematica(r))
+    cuerpo = cuerpo.replace('{{RELOJ}}', reloj(4, 3))
     cuerpo = re.sub(r'\{\{FONDO (\w+)\}\}', lambda m: fondo(r, m.group(1)), cuerpo)
     cuerpo = re.sub(r'\{\{TOMA (\w+)\|(.+?)\|(.+?)\}\}', lambda m: toma(r, m.group(1), m.group(3 if e else 2)), cuerpo)
     cuerpo = re.sub(r'href="\{\{R\}\}(mod|simonsi|serie)/', lambda m: f'href="{P}{m.group(1)}/', cuerpo)
