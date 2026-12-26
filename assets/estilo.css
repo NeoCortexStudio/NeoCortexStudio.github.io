@@ -251,6 +251,8 @@ footer a { color: var(--suave); display: inline-block; padding: 6px 0; }
   .estudio .logo { width: 120px; }
   .bt.grande { width: 100%; min-width: 0; }
 }
+/* celulares bajitos: el video del inicio mide menos para que JAVA y BEDROCK se vean sin bajar */
+@media (max-width: 450px) and (max-height: 740px) { .mundo:has(.mod-estado) { padding-top: calc(50vw - 10px); } .mundo:has(.mod-estado) .fondo { height: 50vw; object-position: 50% 80%; } }
 @media (max-width: 350px) { .juego .papel .bt { flex-basis: 100%; } .mundo .panel { padding: 16px 18px; } .sala .botones, .boleto .botones { gap: 8px; } .sala .botones { left: 8px; right: 8px; } .sala .botones .bt, .boleto .bt, .refugio .papel .bt { padding: 0 3px 6px; } }
 @media (min-width: 451px) and (max-width: 820px) { :root { --z: 4; } }
 @media (min-width: 601px) and (max-width: 820px) { :root { --z: 5; } }
