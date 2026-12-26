@@ -87,7 +87,33 @@
   var S = D.serie || { capitulos: [] }, demo = /[?&]ejemplo=1/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // solo para probar en esta computadora
   if (demo) S = { canal: S.canal, capitulos: S.capitulos.map(function (c) { return Object.assign({}, c, { fecha: '2026-12-20T17:00:00-06:00', youtube: 'EJEMPLO0000' }); }).concat([{ n: 2, es: 'Título de ejemplo', en: 'Sample title', fecha: '2026-12-21T17:00:00-06:00', youtube: 'EJEMPLO0000' }, { n: 3, es: 'Otro de ejemplo', en: 'Another sample', fecha: '2099-01-02T17:00:00-06:00', youtube: '' }]) };
   var bien = function (y) { return /^[\w-]{11}$/.test(y || ''); }, tit = function (c) { return en() && c.en ? c.en : c.es; };
-  function fecha(f, corta) { var o = { day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' }; if (!corta) o.weekday = 'long'; return new Date(f).toLocaleDateString(en() ? 'en-US' : 'es-MX', o); }
+  /* La hora de cada país sale del reloj mundial del navegador: los cambios de verano e invierno se actualizan solos. En México siempre es a las 5 pm.
+     [bandera: su lugar en banderas.png, zona horaria, español, inglés]. Las banderas se dibujan con herramientas/banderas.py */
+  var PAISES = [[0, 'America/Mexico_City', 'México', 'Mexico'], [1, 'America/Argentina/Buenos_Aires', 'Argentina', 'Argentina'], [2, 'America/La_Paz', 'Bolivia', 'Bolivia'], [3, 'America/Sao_Paulo', 'Brasil', 'Brazil'], [4, 'America/Santiago', 'Chile', 'Chile'], [5, 'America/Bogota', 'Colombia', 'Colombia'], [6, 'America/Costa_Rica', 'Costa Rica', 'Costa Rica'], [7, 'America/Havana', 'Cuba', 'Cuba'], [8, 'America/Guayaquil', 'Ecuador', 'Ecuador'], [9, 'America/El_Salvador', 'El Salvador', 'El Salvador'], [10, 'Europe/Madrid', 'España', 'Spain'], [11, 'America/New_York', 'EE. UU., este', 'USA, Eastern'], [11, 'America/Chicago', 'EE. UU., centro', 'USA, Central'], [11, 'America/Denver', 'EE. UU., montaña', 'USA, Mountain'], [11, 'America/Los_Angeles', 'EE. UU., pacífico', 'USA, Pacific'], [12, 'America/Guatemala', 'Guatemala', 'Guatemala'], [13, 'Africa/Malabo', 'Guinea Ecuatorial', 'Equatorial Guinea'], [14, 'America/Tegucigalpa', 'Honduras', 'Honduras'], [15, 'America/Managua', 'Nicaragua', 'Nicaragua'], [16, 'America/Panama', 'Panamá', 'Panama'], [17, 'America/Asuncion', 'Paraguay', 'Paraguay'], [18, 'America/Lima', 'Perú', 'Peru'], [19, 'America/Puerto_Rico', 'Puerto Rico', 'Puerto Rico'], [20, 'America/Santo_Domingo', 'Rep. Dominicana', 'Dominican Rep.'], [21, 'America/Montevideo', 'Uruguay', 'Uruguay'], [22, 'America/Caracas', 'Venezuela', 'Venezuela']];
+  var IGUAL = { 'America/Buenos_Aires': 'America/Argentina/Buenos_Aires', 'America/Argentina/Cordoba': 'America/Argentina/Buenos_Aires', 'America/Cordoba': 'America/Argentina/Buenos_Aires', 'America/Monterrey': 'America/Mexico_City', 'America/Merida': 'America/Mexico_City', 'America/Detroit': 'America/New_York' };
+  var ZONA = (function () { try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone; return IGUAL[z] || z || ''; } catch (e) { return ''; } })(), MIO = PAISES.filter(function (p) { return p[1] === ZONA; })[0] || null;
+  function hora(f, zona) {   // «5 p. m.», «6:30 p. m.»
+    var o = { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }, h = 0, m = '00'; if (zona) o.timeZone = zona;
+    new Intl.DateTimeFormat('en-US', o).formatToParts(new Date(f)).forEach(function (x) { if (x.type === 'hour') h = +x.value % 24; if (x.type === 'minute') m = x.value; });
+    return (h % 12 || 12) + (m === '00' ? '' : ':' + m) + '\u00a0' + (en() ? (h < 12 ? 'am' : 'pm') : (h < 12 ? 'a.\u00a0m.' : 'p.\u00a0m.'));
+  }
+  function dia(f, zona) { var o = { weekday: 'long' }; if (zona) o.timeZone = zona; return new Date(f).toLocaleDateString(en() ? 'en-US' : 'es-MX', o); }
+  function siguiente() { var A = activo(); if (A.prox) return Date.parse(A.prox.fecha); var d = new Date(); d.setUTCHours(23, 0, 0, 0); while (d.getUTCDay() !== 6 || d <= Date.now()) d.setUTCDate(d.getUTCDate() + 1); return +d; }   // sábado, 5 pm de México
+  function horarios() {
+    var z = document.querySelector('[data-horarios]'); if (!z) return; var f = siguiente(), base = dia(f, 'America/Mexico_City'), G = {}, orden = []; z.textContent = '';
+    PAISES.forEach(function (p) {   // los que coinciden en hora van juntos, de la más temprana a la más tarde
+      try { var x = new Date(f).toLocaleString('sv-SE', { timeZone: p[1] }), k = x.slice(0, 16); if (!G[k]) { G[k] = []; orden.push(k); } if (p === MIO) G[k].unshift(p); else G[k].push(p); } catch (e) { }
+    });
+    orden.sort().forEach(function (k) {
+      var P = G[k], li = document.createElement('li'), b = document.createElement('b'), u = document.createElement('ul'), d = dia(f, P[0][1]); if (P[0] === MIO) li.className = 'mio';
+      b.textContent = hora(f, P[0][1]); if (d !== base) { var q = document.createElement('small'); q.textContent = d; b.appendChild(q); }
+      P.forEach(function (p) { var c = document.createElement('li'); c.innerHTML = '<i class="bandera" aria-hidden="true"></i><span></span>'; c.firstChild.style.backgroundPositionX = -48 * p[0] + 'px'; c.lastChild.textContent = en() ? p[3] : p[2]; if (p === MIO) c.className = 'yo'; u.appendChild(c); });
+      li.appendChild(b); li.appendChild(u); z.appendChild(li);
+    });
+    var n = document.querySelector('[data-mi-hora]'); if (n && !MIO) { n.hidden = false; n.textContent = (en() ? 'Where you are: ' : 'Donde estás: ') + dia(f) + ', ' + hora(f) + '.'; }
+  }
+  function fecha(f, corta) { var o = { day: 'numeric', month: 'long' }; if (!corta) o.weekday = 'long'; return new Date(f).toLocaleDateString(en() ? 'en-US' : 'es-MX', o); }   // en la hora de quien mira
+  function cuando(f) { return (fecha(f) === fecha(Date.now()) ? (en() ? 'Today at ' : /^1\D/.test(hora(f)) && !/^1:?\d/.test(hora(f)) ? 'Hoy a la ' : 'Hoy a las ') : fecha(f) + ', ') + hora(f) + (MIO ? (en() ? ' in ' : ' en ') + (en() ? MIO[3].replace(/^(USA|Domin)/, 'the $1') : MIO[2]).replace(/,.*/, '') : (en() ? ', your time' : ', tu hora')); }
   function activo() {   // el que se anuncia: el próximo si falta por salir; si no, el más nuevo
     var ya = Date.now(), L = S.capitulos.slice().sort(function (a, b) { return a.n - b.n; }), P = L.filter(function (c) { return Date.parse(c.fecha) <= ya; }), Q = L.filter(function (c) { return Date.parse(c.fecha) > ya; });
     return { prox: Q[0] || null, ult: P[P.length - 1] || null, todos: L };
@@ -98,7 +124,7 @@
       var q = function (s) { return z.querySelector(s); }, d = Math.floor(falta / 864e5), h = Math.floor(falta / 36e5) % 24, m = Math.floor(falta / 6e4) % 60, s = Math.floor(falta / 1e3) % 60;
       pon(q('.ci-cap'), (en() ? 'Episode ' : 'Episodio ') + c.n); pon(q('.ci-tit'), tit(c));
       z.classList.toggle('salio', !A.prox); if (A.prox) { pon(q('.ci-d'), d > 99 ? String(d) : dos(d)); pon(q('.ci-h'), dos(h)); pon(q('.ci-m'), dos(m)); pon(q('.ci-s'), dos(s)); }
-      var f = q('.ci-fecha'); if (f) { var t = A.prox ? fecha(c.fecha) + (en() ? ', 5\u00a0pm (Central\u00a0Mexico)' : ', 5\u00a0pm (centro\u00a0de\u00a0México)') : (bien(c.youtube) ? (en() ? 'Out since ' : 'Salió el ') : (en() ? 'Premiere: ' : 'Estreno: ')) + fecha(c.fecha, 1); if (f.hasAttribute('data-hoy') && A.prox && fecha(c.fecha) === fecha(Date.now())) t = en() ? 'Today at 5\u00a0pm (Central\u00a0Mexico)' : 'Hoy a las 5\u00a0p.\u00a0m. (centro\u00a0de\u00a0México)'; if (f.textContent !== t) f.textContent = t; }
+      var f = q('.ci-fecha'); if (f) { var t = A.prox ? cuando(c.fecha) : (bien(c.youtube) ? (en() ? 'Out since ' : 'Salió el ') : (en() ? 'Premiere: ' : 'Estreno: ')) + fecha(c.fecha, 1); if (f.textContent !== t) f.textContent = t; }
       var g = q('.se-ver'); if (g) pon(g.querySelector('.px-t'), A.ult && bien(A.ult.youtube) ? (en() ? 'Watch episode ' : 'Ver episodio ') + A.ult.n : (en() ? 'See the series' : 'Ver la serie'));
       var v = bien((A.ult || {}).youtube) ? A.ult : null; todos('.ci-ver', z).forEach(function (a) { a.href = v && !demo ? 'https://www.youtube.com/watch?v=' + v.youtube : S.canal; pon(a.querySelector('.px-t'), v ? (en() ? 'Watch episode ' : 'Ver episodio ') + v.n : (en() ? 'Go to the channel' : 'Ir al canal')); });
     });
@@ -111,7 +137,7 @@
       if (c && c.img) { var im = new Image(); im.src = R + c.img; im.alt = ''; f.appendChild(im); } else f.innerHTML = '<span class="px-t" data-una data-k="5" data-m="4" data-c="' + (c ? 'oro' : 'crema') + '">' + (c ? c.n : '?') + '</span>';
       a.appendChild(f); var t = document.createElement('div'); t.className = 'cu-tx';
       t.innerHTML = '<span class="px-t" data-k="2" data-m="2" data-c="blanco"></span><p></p>'; t.firstChild.textContent = c ? tit(c) : (en() ? 'More episodes' : 'Más episodios');
-      t.lastChild.textContent = !c ? (en() ? 'A new one every Saturday at 5 pm (Central Mexico)' : 'Uno nuevo cada sábado a las 5 pm (centro de México)') : ver ? (en() ? 'Watch on YouTube' : 'Ver en YouTube') : sale ? (en() ? 'On the channel' : 'Ya está en el canal') : fecha(c.fecha);
+      t.lastChild.textContent = !c ? (en() ? 'A new one every Saturday' : 'Uno nuevo cada sábado') : ver ? (en() ? 'Watch on YouTube' : 'Ver en YouTube') : sale ? (en() ? 'On the channel' : 'Ya está en el canal') : fecha(c.fecha);
       a.appendChild(t); li.appendChild(a); z.appendChild(li);
     });
     todos('.px-t', z).forEach(pinta);
@@ -150,8 +176,8 @@
   }
   function todo() { cine(); todos('.px-t').forEach(pinta); todos('.foquitos').forEach(foquitos); }
   document.addEventListener('DOMContentLoaded', function () {
-    videos(); cinema(); trailer(); lista(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000);
+    videos(); cinema(); trailer(); lista(); horarios(); todo(); setInterval(function () { if (!document.hidden) cine(); }, 1000);
     if (!quieto && document.querySelector('.foquitos')) setInterval(function () { if (!document.hidden) todos('.foquitos').forEach(foquitos); }, 200);
-    document.addEventListener('idioma', function () { lista(); todo(); }); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(todo, 120); });
+    document.addEventListener('idioma', function () { lista(); horarios(); todo(); }); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(todo, 120); });
   });
 })();

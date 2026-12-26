@@ -26,8 +26,8 @@ PAGINAS = [
         'es': ('Simon Sí - Tu Mejor Amigo | Mod para Minecraft Java 1.20.1', 'Tomas una corona y algo cae del cielo. La temporada 1 de Simon Sí (Simon Si) te pasa a ti, en un mod gratis para Java 1.20.1 con Forge. No es un producto oficial.'),
         'en': ('Simon Sí - Your Best Friend | Minecraft Java 1.20.1 mod', 'You take a crown and something falls from the sky. Season 1 of Simon Sí (Simon Si) happens to you, in a free mod for Java 1.20.1 with Forge. In Spanish. Not an official product.')}),
     ('serie/', 'serie.html', 'serie', None, {
-        'es': ('Simon Si - La Serie | Episodios cada sábado', 'Los episodios de Simon Si - La Serie, de Cortex. Uno nuevo cada sábado a las 5 pm, hora del centro de México, en YouTube.'),
-        'en': ('Simon Si - The Series | New episodes every Saturday', 'Episodes of Simon Si - The Series, by Cortex. A new one every Saturday at 5 pm, Central Mexico time, on YouTube.')}),
+        'es': ('Simon Si - La Serie | Episodios cada sábado', 'Los episodios de Simon Si - La Serie, de Cortex. Uno nuevo cada sábado en YouTube: mira a qué hora sale en tu país.'),
+        'en': ('Simon Si - The Series | New episodes every Saturday', 'Episodes of Simon Si - The Series, by Cortex. A new one every Saturday on YouTube: see what time it airs near you.')}),
     ('soporte/', 'soporte.html', 'soporte', None, {'es': ('Soporte - Simon Sí', 'Ayuda y contacto de Simon Sí.'), 'en': ('Support - Simon Sí', '')}),
     ('privacidad/', 'privacidad.html', 'privacidad', None, {'es': ('Política de privacidad - Simon Sí', 'Política de privacidad de Simon Sí (Android y iPhone).'), 'en': ('Privacy policy - Simon Sí', '')}),
     ('404.html', '404.html', '', None, {'es': ('Página no encontrada', 'Esta página no existe.'), 'en': ('Page not found', '')}),
@@ -93,8 +93,14 @@ def cine(r, pag):
       <div class="reloj">{n('d', 'días', 'days')}{n('h', 'horas', 'hours')}{n('m', 'min', 'min')}{n('s', 'seg', 'sec')}</div></div>
   </div>
   <div class="ancho"><div class="panel boleto"><p class="ci-fecha"></p><div class="botones"><a class="bt rojo ci-ver" href="{yt}" target="_blank" rel="noopener"><span class="px-t" data-una data-k="2" data-m="2" data-c="blanco">{'Go to the channel' if L == 'en' else 'Ir al canal'}</span></a>{otro}</div></div>"""
+    x += f"""
+    <p class="otras"><a href="{"" if pag else "{{R}}serie/"}#horarios">[[Ver la hora en otros países|See the time in other countries]]</a></p>"""
     if pag: x += f"""
     <ul class="cinta" data-capitulos data-r="{r}"></ul>
+    <h2 id="horarios" class="hor-t">[[T 4 2 oro|A qué hora sale en tu país|What time it airs near you]]</h2>
+    <p class="mi-hora" data-mi-hora hidden></p>
+    <ul class="horarios" data-horarios></ul>
+    <noscript><p>[[Los sábados a las 5 p. m. de la Ciudad de México.|Saturdays at 5 pm, Mexico City time.]]</p></noscript>
     <p style="margin:28px 0 0">[[Los episodios se ven en YouTube, en el canal|Episodes are on YouTube, on the channel]] <a href="{yt}" target="_blank" rel="noopener">@MrSimonSi</a>.</p>"""
     return x + '</div></section>'
 
@@ -166,10 +172,10 @@ def pagina(dire, cont, activo, img, textos, idioma):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{r}assets/img/favicon_estudio.png">
 <link rel="apple-touch-icon" href="{r}assets/img/logo_neocortex_180.png">
-<link rel="stylesheet" href="{r}assets/estilo.css?v=8">
-<script src="{r}assets/idioma.js?v=8"></script>
-<script src="{r}assets/datos.js?v=8" defer></script>
-<script src="{r}assets/pix.js?v=8" defer></script>
+<link rel="stylesheet" href="{r}assets/estilo.css?v=9">
+<script src="{r}assets/idioma.js?v=9"></script>
+<script src="{r}assets/datos.js?v=9" defer></script>
+<script src="{r}assets/pix.js?v=9" defer></script>
 </head>
 <body>
 <a class="salta" href="#m">{salta}</a>

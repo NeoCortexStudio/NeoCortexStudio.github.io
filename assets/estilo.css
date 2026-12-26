@@ -119,6 +119,21 @@ a.bt[href]:active { transform: translateY(3px); }
 .foquitos > :not(canvas) { position: relative; }
 .cine { padding-top: 26px; }
 .cine .foquitos { margin-bottom: -26px; z-index: 2; }
+.hor-t { margin: 48px 0 0; scroll-margin-top: calc(var(--barra) + 20px); }
+.mi-hora { margin: 10px 0 0; color: var(--oro); font-size: 21px; }
+.horarios, .horarios ul { list-style: none; margin: 0; padding: 0; }
+.horarios { margin-top: 20px; display: grid; gap: 10px; }
+.horarios > li { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 20px; padding: 16px 22px; background: #2a1440; border-radius: 8px; }
+.horarios b { font-size: 26px; line-height: 1.1; white-space: nowrap; }
+.horarios small { display: block; font-size: 16px; color: var(--suave); font-weight: 700; margin-top: 4px; }
+.horarios ul { display: flex; flex-wrap: wrap; gap: 12px 26px; } .horarios ul li { display: flex; align-items: center; gap: 10px; }
+.horarios > .mio { background: var(--panel); box-shadow: inset 0 0 0 3px var(--oro); } .horarios .mio b, .horarios .yo { color: var(--oro); }
+.bandera { flex: none; width: 48px; height: 36px; background: url(pix/banderas.png) 0 0/1104px 36px no-repeat; image-rendering: pixelated; border-radius: 3px; }
+.otras { margin: 14px 0 0; }
+@media (max-width: 640px) {
+  .horarios > li { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px; } .horarios small { display: inline; margin-left: 10px; }
+  .horarios ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; } .horarios ul li { font-size: 15px; line-height: 1.15; }
+}
 .cinta { list-style: none; margin: 40px 0 0; padding: 40px 20px; border-radius: 14px; background: #0c0818; position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 26px; }
 .cinta::before, .cinta::after { content: ''; position: absolute; left: 12px; right: 12px; height: 12px; background: linear-gradient(90deg, transparent 25%, #f4ecff 25% 75%, transparent 75%) 0 0/32px 12px round; }
 .cinta::before { top: 12px; }
