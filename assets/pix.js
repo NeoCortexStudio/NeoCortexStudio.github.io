@@ -1,4 +1,4 @@
-/* Letra pixel, foquitos, cuenta regresiva y capítulos: las mismas piezas que dibuja el juego.
+/* Letra pixel, foquitos, cuenta regresiva y episodios: las mismas piezas que dibuja el juego.
    Los textos siguen siendo textos (se leen y se traducen); aquí solo se pintan con la letra de Simon Sí. */
 (function () {
   'use strict';
@@ -96,10 +96,10 @@
     var A = activo(), c = A.prox || A.ult; if (!c) return; var falta = A.prox ? Date.parse(c.fecha) - Date.now() : 0, dos = function (n) { return ('0' + n).slice(-2); };
     todos('[data-cine]').forEach(function (z) {
       var q = function (s) { return z.querySelector(s); }, d = Math.floor(falta / 864e5), h = Math.floor(falta / 36e5) % 24, m = Math.floor(falta / 6e4) % 60, s = Math.floor(falta / 1e3) % 60;
-      pon(q('.ci-cap'), (en() ? 'Chapter ' : 'Capítulo ') + c.n); pon(q('.ci-tit'), tit(c));
+      pon(q('.ci-cap'), (en() ? 'Episode ' : 'Episodio ') + c.n); pon(q('.ci-tit'), tit(c));
       z.classList.toggle('salio', !A.prox); if (A.prox) { pon(q('.ci-d'), d > 99 ? String(d) : dos(d)); pon(q('.ci-h'), dos(h)); pon(q('.ci-m'), dos(m)); pon(q('.ci-s'), dos(s)); }
       var f = q('.ci-fecha'); if (f) { var t = A.prox ? fecha(c.fecha) + (en() ? ', 5\u00a0pm (Central\u00a0Mexico)' : ', 5\u00a0pm (centro\u00a0de\u00a0México)') : (bien(c.youtube) ? (en() ? 'Out since ' : 'Salió el ') : (en() ? 'Premiere: ' : 'Estreno: ')) + fecha(c.fecha, 1); if (f.textContent !== t) f.textContent = t; }
-      var v = bien((A.ult || {}).youtube) ? A.ult : null; todos('.ci-ver', z).forEach(function (a) { a.href = v && !demo ? 'https://www.youtube.com/watch?v=' + v.youtube : S.canal; pon(a.querySelector('.px-t'), v ? (en() ? 'Watch chapter ' : 'Ver capítulo ') + v.n : (en() ? 'Go to the channel' : 'Ir al canal')); });
+      var v = bien((A.ult || {}).youtube) ? A.ult : null; todos('.ci-ver', z).forEach(function (a) { a.href = v && !demo ? 'https://www.youtube.com/watch?v=' + v.youtube : S.canal; pon(a.querySelector('.px-t'), v ? (en() ? 'Watch episode ' : 'Ver episodio ') + v.n : (en() ? 'Go to the channel' : 'Ir al canal')); });
     });
   }
   function lista() {
@@ -109,7 +109,7 @@
       a.className = 'cuadro' + (ver ? '' : ' cerrado'); var f = document.createElement('div'); f.className = 'cu-foto';
       if (c && c.img) { var im = new Image(); im.src = R + c.img; im.alt = ''; f.appendChild(im); } else f.innerHTML = '<span class="px-t" data-una data-k="5" data-m="4" data-c="' + (c ? 'oro' : 'crema') + '">' + (c ? c.n : '?') + '</span>';
       a.appendChild(f); var t = document.createElement('div'); t.className = 'cu-tx';
-      t.innerHTML = '<span class="px-t" data-k="2" data-m="2" data-c="blanco"></span><p></p>'; t.firstChild.textContent = c ? tit(c) : (en() ? 'More chapters' : 'Más capítulos');
+      t.innerHTML = '<span class="px-t" data-k="2" data-m="2" data-c="blanco"></span><p></p>'; t.firstChild.textContent = c ? tit(c) : (en() ? 'More episodes' : 'Más episodios');
       t.lastChild.textContent = !c ? (en() ? 'A new one every Saturday at 5 pm (Central Mexico)' : 'Uno nuevo cada sábado a las 5 pm (centro de México)') : ver ? (en() ? 'Watch on YouTube' : 'Ver en YouTube') : sale ? (en() ? 'On the channel' : 'Ya está en el canal') : fecha(c.fecha);
       a.appendChild(t); li.appendChild(a); z.appendChild(li);
     });

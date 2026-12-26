@@ -3,7 +3,7 @@
 # Cada página = encabezado + contenido + pie. Los textos van en español e inglés: <div lang="es"> y <div lang="en">.
 import html, json, os, re
 # Atajos en contenido/*.html:  [[español|inglés]]   y   [[T 4 3 oro|español|inglés]] = letra del juego (tamaño en computadora, en celular y color).
-# Los capítulos de la serie y las descargas del mod NO van aquí: están en assets/datos.js.
+# Los episodios de la serie y las descargas del mod NO van aquí: están en assets/datos.js.
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GP = 'https://play.google.com/store/apps/details?id=com.neocortex.simonsi'
@@ -26,8 +26,8 @@ PAGINAS = [
         'es': ('Mod de Simon Sí para Minecraft (Java y Bedrock) | Cortex', 'El mod de Simon Sí (Simon Si), hecho por Cortex: un mod gratis para Minecraft con historia y jefes. Java 1.20.1 con Forge y addon para Bedrock. No es un producto oficial.'),
         'en': ('Simon Sí mod for Minecraft (Java and Bedrock) | Cortex', 'The Simon Sí (Simon Si) mod by Cortex: a free mod for Minecraft with a story and bosses. Java 1.20.1 with Forge, and an add-on for Bedrock. Not an official product.')}),
     ('serie/', 'serie.html', 'serie', None, {
-        'es': ('Simon Si - La Serie | Capítulos cada sábado', 'Los capítulos de Simon Si - La Serie, de Cortex. Uno nuevo cada sábado a las 5 pm, hora del centro de México, en YouTube.'),
-        'en': ('Simon Si - The Series | New chapters every Saturday', 'Chapters of Simon Si - The Series, by Cortex. A new one every Saturday at 5 pm, Central Mexico time, on YouTube.')}),
+        'es': ('Simon Si - La Serie | Episodios cada sábado', 'Los episodios de Simon Si - La Serie, de Cortex. Uno nuevo cada sábado a las 5 pm, hora del centro de México, en YouTube.'),
+        'en': ('Simon Si - The Series | New episodes every Saturday', 'Episodes of Simon Si - The Series, by Cortex. A new one every Saturday at 5 pm, Central Mexico time, on YouTube.')}),
     ('soporte/', 'soporte.html', 'soporte', None, {'es': ('Soporte - Simon Sí', 'Ayuda y contacto de Simon Sí.'), 'en': ('Support - Simon Sí', '')}),
     ('privacidad/', 'privacidad.html', 'privacidad', None, {'es': ('Política de privacidad - Simon Sí', 'Política de privacidad de Simon Sí (Android y iPhone).'), 'en': ('Privacy policy - Simon Sí', '')}),
     ('404.html', '404.html', '', None, {'es': ('Página no encontrada', 'Esta página no existe.'), 'en': ('Page not found', '')}),
@@ -67,13 +67,13 @@ def cine(r, pag):
     x = f"""<section class="cine" data-cine>
   <{h} class="foquitos">[[T 4 2 oro|Simon Si - La Serie|Simon Si - The Series]]</{h}>
   <div class="ci"><picture><source media="(max-width: 820px)" srcset="{r}assets/pix/cine_alto.png"><img src="{r}assets/pix/cine_ancho.png" alt=""></picture>
-    <div class="ci-p"><span class="px-t ci-cap" data-k="3" data-m="2" data-c="crema">{'Chapter 1' if L == 'en' else 'Capítulo 1'}</span><span class="px-t ci-tit" data-k="6" data-m="3" data-c="oro">{'Your Best Friend' if L == 'en' else 'Tu Mejor Amigo'}</span>
+    <div class="ci-p"><span class="px-t ci-cap" data-k="3" data-m="2" data-c="crema">{'Episode 1' if L == 'en' else 'Episodio 1'}</span><span class="px-t ci-tit" data-k="6" data-m="3" data-c="oro">{'Your Best Friend' if L == 'en' else 'Tu Mejor Amigo'}</span>
       <div class="reloj">{n('d', 'días', 'days')}{n('h', 'horas', 'hours')}{n('m', 'min', 'min')}{n('s', 'seg', 'sec')}</div></div>
   </div>
   <div class="ancho"><div class="panel boleto"><p class="ci-fecha"></p><div class="botones"><a class="bt rojo ci-ver" href="{yt}" target="_blank" rel="noopener"><span class="px-t" data-una data-k="2" data-m="2" data-c="blanco">{'Go to the channel' if L == 'en' else 'Ir al canal'}</span></a>{otro}</div></div>"""
     if pag: x += f"""
     <ul class="cinta" data-capitulos data-r="{r}"></ul>
-    <p style="margin:28px 0 0">[[Los capítulos se ven en YouTube, en el canal|Chapters are on YouTube, on the channel]] <a href="{yt}" target="_blank" rel="noopener">@MrSimonSi</a>.</p>"""
+    <p style="margin:28px 0 0">[[Los episodios se ven en YouTube, en el canal|Episodes are on YouTube, on the channel]] <a href="{yt}" target="_blank" rel="noopener">@MrSimonSi</a>.</p>"""
     return x + '</div></section>'
 
 # ---- lo que leen los buscadores: quién es el estudio, el juego, el mod, la serie y los tráilers (schema.org) ----
